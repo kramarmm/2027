@@ -1,0 +1,575 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Новорічна Скарбниця 2027</title>
+  <style>
+    :root {
+      --bg-top: #0b1026;
+      --bg-bottom: #1b2845;
+      --gold: #ffd166;
+      --gold-dark: #c98a1c;
+      --accent: #ef476f;
+      --text: #f8f9fa;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      min-height: 100dvh;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: radial-gradient(circle at 50% 35%, #23355c 0%, var(--bg-bottom) 45%, var(--bg-top) 100%);
+      color: var(--text);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      position: relative;
+    }
+
+    #snowCanvas, #confettiCanvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+    }
+
+    #snowCanvas { z-index: 1; }
+    #confettiCanvas { z-index: 20; }
+
+    /* Декоративні ялинки внизу */
+    .trees-bg {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      width: 100%;
+      height: 36vh;
+      z-index: 2;
+      pointer-events: none;
+      opacity: 0.9;
+    }
+
+    .app {
+      position: relative;
+      z-index: 10;
+      width: 100%;
+      max-width: 420px;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+    }
+
+    .title {
+      font-size: 1.35rem;
+      font-weight: 800;
+      letter-spacing: 0.5px;
+      color: var(--gold);
+      text-shadow: 0 2px 12px rgba(255, 209, 102, 0.35);
+      margin: 0 0 8px;
+    }
+
+    .subtitle {
+      font-size: 0.95rem;
+      opacity: 0.85;
+      margin: 0 0 24px;
+    }
+
+    /* Контейнер для сундучка */
+    .chest-stage {
+      position: relative;
+      width: 240px;
+      height: 210px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+
+    /* Світло, яке виривається при відкритті */
+    .chest-glow {
+      position: absolute;
+      width: 220px;
+      height: 220px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(255, 224, 125, 0.95) 0%, rgba(255, 190, 60, 0.45) 35%, rgba(255, 209, 102, 0) 70%);
+      opacity: 0;
+      transform: scale(0.3);
+      transition: opacity 0.5s ease, transform 0.8s cubic-bezier(0.22, 1, 0.36, 1);
+      pointer-events: none;
+      z-index: 1;
+    }
+
+    .chest-stage.opened .chest-glow {
+      opacity: 1;
+      transform: scale(1.75);
+    }
+
+    .chest-stage.opened.empty .chest-glow {
+      background: radial-gradient(circle, rgba(162, 210, 255, 0.85) 0%, rgba(120, 170, 255, 0.35) 38%, rgba(162, 210, 255, 0) 70%);
+    }
+
+    #chestSvg {
+      position: relative;
+      z-index: 2;
+      width: 210px;
+      height: auto;
+      filter: drop-shadow(0 16px 20px rgba(0, 0, 0, 0.55));
+      transform-origin: center bottom;
+    }
+
+    /* Тремтіння сундучка до кліку */
+    .chest-stage.idle #chestSvg {
+      animation: wiggle 2.6s ease-in-out infinite;
+    }
+
+    @keyframes wiggle {
+      0%, 70%, 100% { transform: rotate(0deg) translateY(0); }
+      74% { transform: rotate(-3.5deg) translateY(-4px); }
+      78% { transform: rotate(3.5deg) translateY(-6px); }
+      82% { transform: rotate(-2.5deg) translateY(-3px); }
+      86% { transform: rotate(2.5deg) translateY(-2px); }
+      90% { transform: rotate(0deg) translateY(0); }
+    }
+
+    /* Кришка сундучка */
+    #chestLid {
+      transform-box: fill-box;
+      transform-origin: center bottom;
+      transition: transform 0.65s cubic-bezier(0.22, 1.3, 0.36, 1);
+    }
+
+    .chest-stage.opened #chestLid {
+      transform: translateY(-34px) rotate(-18deg) scaleY(0.88);
+    }
+
+    /* Картка з результатом */
+    .result-card {
+      margin-top: 14px;
+      width: 100%;
+      background: rgba(15, 24, 48, 0.88);
+      border: 1.5px solid rgba(255, 209, 102, 0.45);
+      border-radius: 20px;
+      padding: 20px 18px;
+      backdrop-filter: blur(10px);
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
+      opacity: 0;
+      transform: translateY(20px) scale(0.94);
+      transition: opacity 0.5s ease 0.25s, transform 0.55s cubic-bezier(0.22, 1.2, 0.36, 1) 0.25s;
+      pointer-events: none;
+    }
+
+    .result-card.show {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+      pointer-events: auto;
+    }
+
+    .result-card.win {
+      border-color: var(--gold);
+      box-shadow: 0 0 28px rgba(255, 209, 102, 0.35), 0 12px 32px rgba(0, 0, 0, 0.5);
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 5px 12px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 800;
+      letter-spacing: 0.6px;
+      text-transform: uppercase;
+      margin-bottom: 10px;
+    }
+
+    .badge.win {
+      background: linear-gradient(135deg, #ffd166, #f4a261);
+      color: #1b1200;
+    }
+
+    .badge.empty {
+      background: rgba(142, 202, 230, 0.2);
+      color: #bde0fe;
+      border: 1px solid rgba(189, 224, 254, 0.35);
+    }
+
+    .result-text {
+      font-size: 1.2rem;
+      line-height: 1.4;
+      font-weight: 700;
+      margin: 4px 0 8px;
+      color: #ffffff;
+    }
+
+    .result-sub {
+      font-size: 0.85rem;
+      opacity: 0.75;
+      margin: 0;
+    }
+
+    .ticket-id {
+      margin-top: 12px;
+      font-size: 0.75rem;
+      opacity: 0.45;
+      letter-spacing: 1px;
+    }
+  </style>
+</head>
+<body>
+
+  <canvas id="snowCanvas"></canvas>
+  <canvas id="confettiCanvas"></canvas>
+
+  <!-- Фонові SVG-ялинки -->
+  <svg class="trees-bg" viewBox="0 0 400 220" preserveAspectRatio="xMidYMax slice" xmlns="http://www.w3.org/2000/svg">
+    <path d="M0,220 L0,190 Q100,165 200,185 Q300,205 400,175 L400,220 Z" fill="#0d1b2a"/>
+    <!-- Ліва дальня ялинка -->
+    <g transform="translate(15, 70)">
+      <polygon points="35,0 0,60 70,60" fill="#13313d"/>
+      <polygon points="35,32 -8,95 78,95" fill="#0f2832"/>
+      <polygon points="35,68 -14,135 84,135" fill="#0c2028"/>
+      <circle cx="35" cy="0" r="3" fill="#ffd166"/>
+    </g>
+    <!-- Права дальня ялинка -->
+    <g transform="translate(310, 55)">
+      <polygon points="40,0 5,65 75,65" fill="#13313d"/>
+      <polygon points="40,35 -4,105 84,105" fill="#0f2832"/>
+      <polygon points="40,75 -10,150 90,150" fill="#0c2028"/>
+      <circle cx="40" cy="0" r="3.5" fill="#ffd166"/>
+    </g>
+    <!-- Маленька ближня зліва -->
+    <g transform="translate(75, 118)">
+      <polygon points="24,0 0,40 48,40" fill="#1b4332"/>
+      <polygon points="24,22 -6,65 54,65" fill="#153728"/>
+      <circle cx="16" cy="36" r="2.2" fill="#ffd166"/>
+      <circle cx="34" cy="52" r="2.2" fill="#ef476f"/>
+    </g>
+    <!-- Маленька ближня справа -->
+    <g transform="translate(260, 122)">
+      <polygon points="22,0 0,38 44,38" fill="#1b4332"/>
+      <polygon points="22,20 -5,62 49,62" fill="#153728"/>
+      <circle cx="28" cy="32" r="2.2" fill="#ffd166"/>
+      <circle cx="12" cy="48" r="2.2" fill="#8ecae6"/>
+    </g>
+    <!-- Сніговий пагорб спереду -->
+    <path d="M0,220 L0,202 Q120,185 210,204 Q320,220 400,192 L400,220 Z" fill="#1b2a41"/>
+  </svg>
+
+  <main class="app">
+    <h1 class="title">🎄 Новорічна Скарбниця</h1>
+    <p class="subtitle" id="hintText">Натисни на сундучок, щоб відкрити!</p>
+
+    <div class="chest-stage idle" id="chestStage" role="button" aria-label="Відкрити сундучок">
+      <div class="chest-glow"></div>
+
+      <!-- Святковий SVG-сундучок -->
+      <svg id="chestSvg" viewBox="0 0 220 190" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <linearGradient id="woodGrad" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#8b1e2d"/>
+            <stop offset="100%" stop-color="#510f1a"/>
+          </linearGradient>
+          <linearGradient id="lidGrad" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#b2283a"/>
+            <stop offset="100%" stop-color="#6a1522"/>
+          </linearGradient>
+          <linearGradient id="goldGrad" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stop-color="#ffe599"/>
+            <stop offset="50%" stop-color="#ffd166"/>
+            <stop offset="100%" stop-color="#c98a1c"/>
+          </linearGradient>
+        </defs>
+
+        <!-- Тінь під сундучком -->
+        <ellipse cx="110" cy="176" rx="82" ry="10" fill="rgba(0,0,0,0.45)"/>
+
+        <!-- Внутрішня порожнина (видно коли відкритий) -->
+        <rect x="30" y="76" width="160" height="32" rx="6" fill="#2b090f"/>
+
+        <!-- Основа сундучка -->
+        <g id="chestBase">
+          <rect x="26" y="88" width="168" height="82" rx="12" fill="url(#woodGrad)" stroke="#3d0b13" stroke-width="3"/>
+          <!-- Золоті ребра -->
+          <rect x="44" y="88" width="14" height="82" fill="url(#goldGrad)"/>
+          <rect x="162" y="88" width="14" height="82" fill="url(#goldGrad)"/>
+          <rect x="26" y="86" width="168" height="10" rx="4" fill="url(#goldGrad)"/>
+          <rect x="26" y="160" width="168" height="10" rx="4" fill="url(#goldGrad)"/>
+          <!-- Декоративні цвяшки -->
+          <circle cx="51" cy="118" r="2.5" fill="#fff3c4"/>
+          <circle cx="51" cy="144" r="2.5" fill="#fff3c4"/>
+          <circle cx="169" cy="118" r="2.5" fill="#fff3c4"/>
+          <circle cx="169" cy="144" r="2.5" fill="#fff3c4"/>
+          <!-- Замочок -->
+          <rect x="94" y="84" width="32" height="34" rx="7" fill="url(#goldGrad)" stroke="#7a4e05" stroke-width="2"/>
+          <circle cx="110" cy="99" r="4.5" fill="#3d0b13"/>
+          <rect x="108" y="101" width="4" height="9" rx="2" fill="#3d0b13"/>
+        </g>
+
+        <!-- Кришка сундучка -->
+        <g id="chestLid">
+          <path d="M22,88 Q22,34 110,34 Q198,34 198,88 Z" fill="url(#lidGrad)" stroke="#3d0b13" stroke-width="3"/>
+          <!-- Золоті смуги на кришці -->
+          <path d="M44,88 Q44,44 58,39 L58,88 Z" fill="url(#goldGrad)"/>
+          <path d="M162,88 L162,39 Q176,44 176,88 Z" fill="url(#goldGrad)"/>
+          <rect x="20" y="80" width="180" height="12" rx="5" fill="url(#goldGrad)" stroke="#7a4e05" stroke-width="1.5"/>
+          <!-- Бант зверху -->
+          <path d="M110,36 C92,16 74,26 88,42 C96,50 105,40 110,36 Z" fill="#ffd166"/>
+          <path d="M110,36 C128,16 146,26 132,42 C124,50 115,40 110,36 Z" fill="#ffd166"/>
+          <circle cx="110" cy="37" r="6" fill="#fff3c4"/>
+        </g>
+      </svg>
+    </div>
+
+    <div class="result-card" id="resultCard">
+      <div class="badge" id="resultBadge"></div>
+      <div class="result-text" id="resultText"></div>
+      <p class="result-sub" id="resultSub"></p>
+      <div class="ticket-id" id="ticketId"></div>
+    </div>
+  </main>
+
+  <script>
+    // 1. Отримуємо ID з URL (?id=xxxx)
+    const params = new URLSearchParams(window.location.search);
+    const rawId = (params.get("id") || "").trim().toLowerCase();
+    const ticketId = rawId || "demo";
+
+    // 2. 40 веселих і підбадьорливих фраз для пустишок
+    const emptyMessages = [
+      "Тут пусто, зате у 2027-му тебе чекає купа приємних сюрпризів!",
+      "Цей сундучок порожній — він просто береже місце для твоєї великої удачі!",
+      "Ой, сніг замість подарунка! Але попереду ще ціла купа білетиків!",
+      "Сьогодні фортуна підморгує й каже: спробуй наступний QR!",
+      "Без призу, але з офіційним званням наймилішого гравця вечора!",
+      "Тут лише святковий вайб. Справжній скарб ховається в іншому білетику!",
+      "Цей сундучок пустий, але твій 2027-й точно буде повний до країв!",
+      "Мимо! Зате в коханні та за святковим столом тобі точно пощастить!",
+      "Гарна спроба! Ельфи вже пакують тобі приз у наступній скриньці.",
+      "Нуль подарунків тут, зате +100 до новорічного настрою!",
+      "Скриня порожня — видно, хтось із оленів з'їв приз по дорозі!",
+      "Тільки конфетті та теплі обійми! Бери наступний білетик!",
+      "Трохи не вгадав, але ти вже на крок ближче до джекпоту!",
+      "Цей білетик дарує тобі право ще раз усміхнутися просто зараз!",
+      "У 2027-му на тебе чекає щось крутіше за будь-який приз зі столу!",
+      "Тут порожньо, бо твоя суперсила — перемагати в наступному раунді!",
+      "Упс! Лише жменька блискіток. Не зупиняйся, удача вже близько!",
+      "Нехай ця пустишка буде єдиною дрібною невдачею за весь 2027 рік!",
+      "Скриня пуста, зате який шикарний звук відкриття!",
+      "Ти виграв найголовніше — нашу компанію (і ще один шанс на іншому QR)!",
+      "Санта ще не встиг донести сюди коробку. Спробуй іншу скриню!",
+      "Немає призу? Значить, твій виграш ще дозріває для більшої радості!",
+      "Це тренувальна скриня. Справжня перемога чекає далі!",
+      "Пустий сундучок — це як розминка перед головним призом!",
+      "Тут тільки сніжинки. Але вони точно летять на удачу в новому році!",
+      "Без паніки! Статистика каже, що наступний білетик буде гарячішим!",
+      "Виграш: безкоштовний дозвіл з'їсти найсмачнішу цукерку на столі!",
+      "Упс, промах! Але ти тримаєш інтригу краще за всіх!",
+      "Цього разу лише конфетті. Нехай 2027-й сипле на тебе грошима так само!",
+      "Сундучок на дієті — призів усередині нема. Шукай повненький!",
+      "Тут пусто, бо вся магія перебігла в твій наступний білетик!",
+      "Спробуй ще! У кожному хорошому казино мають бути веселі спроби!",
+      "Не сумуй: порожня скриня — значить, щастя ще в дорозі!",
+      "Хм, Грінч тут явно побував першим. Але на інших QR він не встиг!",
+      "Порожньо! Але твоя інтуїція вже розігрівається для перемоги!",
+      "Ти офіційно розблокував ачівку «Безстрашний мисливець за скарбами»!",
+      "Цей код — просто святковий салют на твою честь! Крути далі!",
+      "У 2027 році ти точно знайдеш свою скриню зі скарбами!",
+      "Не цього разу, зате дивись, як гарно летять конфетті!",
+      "Скриня пуста, але попереду ще море приємних моментів!"
+    ];
+
+    // Детермінований вибір фрази по ID (щоб один білетик завжди показував ту саму фразу)
+    function getHashIndex(str, max) {
+      let hash = 0;
+      for (let i = 0; i < str.length; i++) {
+        hash = (hash * 31 + str.charCodeAt(i)) >>> 0;
+      }
+      return hash % max;
+    }
+
+    // 3. Switch/Case на 10 призових кодів
+    function resolveTicket(id) {
+      switch (id) {
+        case "xk7p":
+          return { win: true, text: "Подарунок 1" };
+        case "m2qv":
+          return { win: true, text: "Подарунок 2" };
+        case "b9tn":
+          return { win: true, text: "Подарунок 3" };
+        case "f4rz":
+          return { win: true, text: "Подарунок 4" };
+        case "w6mc":
+          return { win: true, text: "Подарунок 5" };
+        case "j8dy":
+          return { win: true, text: "Подарунок 6" };
+        case "n3hs":
+          return { win: true, text: "Подарунок 7" };
+        case "p5la":
+          return { win: true, text: "Подарунок 8" };
+        case "r1gk":
+          return { win: true, text: "Подарунок 9" };
+        case "v7bw":
+          return { win: true, text: "Подарунок 10" };
+        default: {
+          const idx = getHashIndex(id, emptyMessages.length);
+          return { win: false, text: emptyMessages[idx] };
+        }
+      }
+    }
+
+    // 4. Легкий сніг на фоні
+    const snowCanvas = document.getElementById("snowCanvas");
+    const sCtx = snowCanvas.getContext("2d");
+    let flakes = [];
+
+    function resizeCanvases() {
+      snowCanvas.width = window.innerWidth;
+      snowCanvas.height = window.innerHeight;
+      confettiCanvas.width = window.innerWidth;
+      confettiCanvas.height = window.innerHeight;
+    }
+
+    function initSnow() {
+      flakes = Array.from({ length: 55 }, () => ({
+        x: Math.random() * snowCanvas.width,
+        y: Math.random() * snowCanvas.height,
+        r: Math.random() * 2.4 + 0.8,
+        speed: Math.random() * 0.8 + 0.35,
+        drift: Math.random() * 0.6 - 0.3,
+        alpha: Math.random() * 0.55 + 0.25
+      }));
+    }
+
+    function drawSnow() {
+      sCtx.clearRect(0, 0, snowCanvas.width, snowCanvas.height);
+      for (const f of flakes) {
+        sCtx.beginPath();
+        sCtx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+        sCtx.fillStyle = `rgba(255,255,255,${f.alpha})`;
+        sCtx.fill();
+        f.y += f.speed;
+        f.x += f.drift;
+        if (f.y > snowCanvas.height) { f.y = -5; f.x = Math.random() * snowCanvas.width; }
+        if (f.x > snowCanvas.width) f.x = 0;
+        if (f.x < 0) f.x = snowCanvas.width;
+      }
+      requestAnimationFrame(drawSnow);
+    }
+
+    // 5. Конфетті при відкритті
+    const confettiCanvas = document.getElementById("confettiCanvas");
+    const cCtx = confettiCanvas.getContext("2d");
+    let pieces = [];
+    let confettiActive = false;
+
+    function launchConfetti(isWin) {
+      const originX = confettiCanvas.width / 2;
+      const originY = confettiCanvas.height * 0.44;
+      const colors = isWin
+        ? ["#ffd166", "#ffbe0b", "#ef476f", "#ffffff", "#06d6a0", "#fb8500"]
+        : ["#bde0fe", "#a2d2ff", "#ffffff", "#ffd166", "#cdb4db"];
+      const count = isWin ? 110 : 55;
+
+      for (let i = 0; i < count; i++) {
+        const angle = -Math.PI / 2 + (Math.random() - 0.5) * 1.9;
+        const speed = Math.random() * 9 + (isWin ? 6 : 4);
+        pieces.push({
+          x: originX,
+          y: originY,
+          vx: Math.cos(angle) * speed,
+          vy: Math.sin(angle) * speed,
+          size: Math.random() * 7 + 4,
+          color: colors[Math.floor(Math.random() * colors.length)],
+          rot: Math.random() * Math.PI * 2,
+          vrot: (Math.random() - 0.5) * 0.25,
+          life: 1
+        });
+      }
+      if (!confettiActive) {
+        confettiActive = true;
+        drawConfetti();
+      }
+    }
+
+    function drawConfetti() {
+      cCtx.clearRect(0, 0, confettiCanvas.width, confettiCanvas.height);
+      for (let i = pieces.length - 1; i >= 0; i--) {
+        const p = pieces[i];
+        p.x += p.vx;
+        p.y += p.vy;
+        p.vy += 0.24; // гравітація
+        p.vx *= 0.985;
+        p.rot += p.vrot;
+        p.life -= 0.008;
+
+        cCtx.save();
+        cCtx.globalAlpha = Math.max(0, p.life);
+        cCtx.translate(p.x, p.y);
+        cCtx.rotate(p.rot);
+        cCtx.fillStyle = p.color;
+        cCtx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size * 0.65);
+        cCtx.restore();
+
+        if (p.life <= 0 || p.y > confettiCanvas.height + 20) {
+          pieces.splice(i, 1);
+        }
+      }
+      if (pieces.length > 0) {
+        requestAnimationFrame(drawConfetti);
+      } else {
+        confettiActive = false;
+      }
+    }
+
+    // 6. Логіка кліку по сундучку
+    const chestStage = document.getElementById("chestStage");
+    const resultCard = document.getElementById("resultCard");
+    const resultBadge = document.getElementById("resultBadge");
+    const resultText = document.getElementById("resultText");
+    const resultSub = document.getElementById("resultSub");
+    const hintText = document.getElementById("hintText");
+    const ticketIdEl = document.getElementById("ticketId");
+    let opened = false;
+
+    chestStage.addEventListener("click", () => {
+      if (opened) return;
+      opened = true;
+
+      const outcome = resolveTicket(ticketId);
+      chestStage.classList.remove("idle");
+      chestStage.classList.add("opened");
+      if (!outcome.win) chestStage.classList.add("empty");
+
+      hintText.textContent = outcome.win ? "🎉 Ура! Джекпот твій!" : "✨ Зате яке святкове диво!";
+      resultBadge.className = "badge " + (outcome.win ? "win" : "empty");
+      resultBadge.textContent = outcome.win ? "ВИГРАШ!" : "СПРОБУЙ ЩЕ";
+      resultText.textContent = outcome.text;
+      resultSub.textContent = outcome.win
+        ? "Покажи цей екран ведучій, щоб забрати свій приз!"
+        : "Скануй наступний білетик — фортуна поруч!";
+      ticketIdEl.textContent = "КОД: " + ticketId.toUpperCase();
+
+      if (outcome.win) resultCard.classList.add("win");
+      resultCard.classList.add("show");
+      launchConfetti(outcome.win);
+    });
+
+    resizeCanvases();
+    initSnow();
+    drawSnow();
+    window.addEventListener("resize", () => {
+      resizeCanvases();
+      initSnow();
+    });
+  </script>
+</body>
+</html>
