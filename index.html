@@ -110,29 +110,6 @@
       cursor: default;
     }
 
-    /* Сяйво при відкритті */
-    .open-burst {
-      position: absolute;
-      width: 220px;
-      height: 220px;
-      border-radius: 50%;
-      background: radial-gradient(circle, rgba(255, 232, 150, 0.95) 0%, rgba(233, 169, 78, 0.35) 45%, rgba(255, 232, 150, 0) 75%);
-      opacity: 0;
-      transform: scale(0.3);
-      transition: opacity 0.5s ease, transform 0.8s cubic-bezier(0.22, 1, 0.36, 1);
-      pointer-events: none;
-      z-index: 1;
-    }
-
-    .chest-stage.opened .open-burst {
-      opacity: 1;
-      transform: scale(1.85);
-    }
-
-    .chest-stage.opened.empty .open-burst {
-      background: radial-gradient(circle, rgba(255, 255, 255, 0.95) 0%, rgba(162, 210, 206, 0.4) 45%, rgba(255, 255, 255, 0) 75%);
-    }
-
     #giftSvg {
       position: relative;
       z-index: 2;
@@ -216,11 +193,47 @@
       pointer-events: auto;
     }
 
+    /* Виграшна плашка з м'яким золотим сяйвом і відблиском */
     .result-card.win {
-      background: rgba(255, 252, 240, 0.94);
+      position: relative;
+      overflow: hidden;
+      background: linear-gradient(135deg, rgba(255, 252, 240, 0.96), rgba(255, 244, 210, 0.96));
       border-color: var(--gold);
-      outline-color: rgba(216, 169, 78, 0.4);
-      box-shadow: 0 0 28px rgba(244, 215, 147, 0.55), 0 16px 32px rgba(28, 46, 43, 0.14);
+      outline-color: rgba(216, 169, 78, 0.45);
+      animation: winCardGlow 2.4s ease-in-out infinite;
+    }
+
+    @keyframes winCardGlow {
+      0%, 100% {
+        box-shadow: 0 0 18px rgba(244, 215, 147, 0.45), 0 14px 28px rgba(28, 46, 43, 0.14);
+        border-color: #D8A94E;
+      }
+      50% {
+        box-shadow: 0 0 36px rgba(244, 215, 147, 0.95), 0 14px 32px rgba(216, 169, 78, 0.28);
+        border-color: #F4D793;
+      }
+    }
+
+    /* Біжучий золотий відблиск по картці виграшу */
+    .result-card.win::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(
+        115deg,
+        transparent 25%,
+        rgba(255, 255, 255, 0.72) 50%,
+        transparent 75%
+      );
+      transform: translateX(-120%);
+      animation: winShimmer 3.2s ease-in-out infinite;
+      pointer-events: none;
+    }
+
+    @keyframes winShimmer {
+      0%   { transform: translateX(-120%); }
+      55%  { transform: translateX(120%); }
+      100% { transform: translateX(120%); }
     }
 
     .win-kicker {
@@ -284,8 +297,6 @@
     <p class="subtitle" id="hintText">Натисни на скриньку,<br>щоб відкрити</p>
 
     <div class="chest-stage idle" id="chestStage" role="button" aria-label="Відкрити подарунок">
-      <div class="open-burst"></div>
-
       <svg id="giftSvg" viewBox="0 0 300 280" xmlns="http://www.w3.org/2000/svg">
         <defs>
           <linearGradient id="boxLeft" x1="0" y1="0" x2="1" y2="1">
@@ -481,10 +492,12 @@
       }
     }
 
-    // 4. Мікс круглих сніжинок та справжніх 6-променевих (з легким золотим відтінком)
+    // 4. Мікс круглих сніжинок, 6-променевих сніжинок та конфетті-дощу при виграші
     const snowCanvas = document.getElementById("snowCanvas");
     const sCtx = snowCanvas.getContext("2d");
     let flakes = [];
+    let confettiRain = false;
+    const rainColors = ["#F8E2A1", "#D8A94E", "#F79B82", "#4AC5C7", "#E2644B"];
 
     function resizeCanvases() {
       snowCanvas.width = window.innerWidth;
@@ -507,7 +520,8 @@
           vrot: (Math.random() - 0.5) * 0.012,
           alpha: Math.random() * 0.45 + 0.35,
           isStar,
-          color: isGold ? "246, 224, 152" : "255, 255, 255"
+          color: isGold ? "246, 224, 152" : "255, 255, 255",
+          rainColor: rainColors[Math.floor(Math.random() * rainColors.length)]
         };
       });
     }
@@ -539,21 +553,34 @@
     function drawSnow() {
       sCtx.clearRect(0, 0, snowCanvas.width, snowCanvas.height);
       for (const f of flakes) {
-        if (f.isStar) {
+        if (confettiRain) {
+          sCtx.save();
+          sCtx.translate(f.x, f.y);
+          sCtx.rotate(f.rot);
+          sCtx.fillStyle = f.rainColor;
+          sCtx.globalAlpha = 0.85;
+          sCtx.fillRect(-3.5, -2.2, 7, 4.4);
+          sCtx.restore();
+          f.rot += f.vrot * 4 + 0.02;
+          f.y += f.speed * 2.1;
+          f.x += f.drift * 1.6;
+        } else if (f.isStar) {
           sCtx.save();
           sCtx.translate(f.x, f.y);
           sCtx.rotate(f.rot);
           drawSnowflakeShape(sCtx, f.r, `rgba(${f.color}, ${f.alpha})`);
           sCtx.restore();
           f.rot += f.vrot;
+          f.y += f.speed;
+          f.x += f.drift;
         } else {
           sCtx.beginPath();
           sCtx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
           sCtx.fillStyle = `rgba(${f.color}, ${f.alpha})`;
           sCtx.fill();
+          f.y += f.speed;
+          f.x += f.drift;
         }
-        f.y += f.speed;
-        f.x += f.drift;
         if (f.y > snowCanvas.height + 10) { f.y = -10; f.x = Math.random() * snowCanvas.width; }
         if (f.x > snowCanvas.width + 10) f.x = -10;
         if (f.x < -10) f.x = snowCanvas.width + 10;
@@ -652,7 +679,10 @@
       hintText.textContent = outcome.win ? "✨ Ура! Скарб твій! ✨" : "";
       resultText.textContent = outcome.text;
 
-      if (outcome.win) resultCard.classList.add("win");
+      if (outcome.win) {
+        resultCard.classList.add("win");
+        confettiRain = true;
+      }
       resultCard.classList.add("show");
       launchConfetti(outcome.win);
     });
