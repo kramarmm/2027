@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>🎄 Випробуй удачу 🎄</title>
+  <title>Новий рік 2027</title>
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎄</text></svg>">
   <style>
     :root {
@@ -91,6 +91,10 @@
       min-height: 2.6em;
     }
 
+    .subtitle.hidden {
+      display: none;
+    }
+
     /* Сцена з літаючим подарунком */
     .chest-stage {
       position: relative;
@@ -100,6 +104,10 @@
       align-items: center;
       justify-content: center;
       cursor: pointer;
+    }
+
+    .chest-stage.locked {
+      cursor: default;
     }
 
     /* Сяйво при відкритті */
@@ -236,14 +244,12 @@
 
   <!-- Снігові схили та ялинки з боків -->
   <svg class="scene-bg" viewBox="0 0 360 200" preserveAspectRatio="xMidYMax slice" xmlns="http://www.w3.org/2000/svg">
-    <!-- Дальній шар ялинок -->
     <g fill="#9BBDB4" opacity="0.6">
       <polygon points="62,48 44,108 80,108"/>
       <polygon points="62,28 48,72 76,72"/>
       <polygon points="296,52 278,112 314,112"/>
       <polygon points="296,32 282,76 310,76"/>
     </g>
-    <!-- Ближній шар ялинок -->
     <g fill="#7FA99F" opacity="0.9">
       <polygon points="28,74 4,142 52,142"/>
       <polygon points="28,48 10,102 46,102"/>
@@ -253,7 +259,6 @@
       <polygon points="334,50 316,104 352,104"/>
       <polygon points="334,30 322,68 346,68"/>
     </g>
-    <!-- Снігові пагорби -->
     <path d="M0,126 Q72,96 145,120 Q220,142 290,114 Q330,100 360,116 L360,200 L0,200 Z" fill="#F2F8F6" opacity="0.88"/>
     <path d="M0,152 Q95,126 185,148 Q275,168 360,142 L360,200 L0,200 Z" fill="#FFFFFF" opacity="0.96"/>
   </svg>
@@ -267,7 +272,6 @@
 
       <svg id="giftSvg" viewBox="0 0 300 280" xmlns="http://www.w3.org/2000/svg">
         <defs>
-          <!-- Бірюзові грані коробки -->
           <linearGradient id="boxLeft" x1="0" y1="0" x2="1" y2="1">
             <stop offset="0%" stop-color="#4AC5C7"/>
             <stop offset="100%" stop-color="#289CA3"/>
@@ -288,8 +292,6 @@
             <stop offset="0%" stop-color="#38B2B8"/>
             <stop offset="100%" stop-color="#21818B"/>
           </linearGradient>
-
-          <!-- Коралово-персикові стрічки та бант -->
           <linearGradient id="ribbonMain" x1="0" y1="0" x2="0" y2="1">
             <stop offset="0%" stop-color="#F79B82"/>
             <stop offset="100%" stop-color="#E2644B"/>
@@ -298,20 +300,15 @@
             <stop offset="0%" stop-color="#EC7E65"/>
             <stop offset="100%" stop-color="#C84E39"/>
           </linearGradient>
-
-          <!-- Внутрішнє золоте світло коробки -->
           <linearGradient id="insideGlow" x1="0" y1="0" x2="0" y2="1">
             <stop offset="0%" stop-color="#FFF8D6"/>
             <stop offset="100%" stop-color="#F0C76B"/>
           </linearGradient>
-
-          <!-- Тінь на снігу -->
           <radialGradient id="shadowGrad" cx="50%" cy="50%" r="50%">
             <stop offset="0%" stop-color="#9EB8B4" stop-opacity="0.85"/>
             <stop offset="100%" stop-color="#9EB8B4" stop-opacity="0"/>
           </radialGradient>
 
-          <!-- Візерунок зірочки -->
           <g id="starBurst">
             <polygon points="0,-16 3.5,-5 13,-10 6,-2 16,2 5,4 10,13 1,6 -2,16 -4,5 -13,10 -6,1 -16,-2 -5,-4 -10,-13 -2,-6" fill="#F8E2A1"/>
             <polygon points="0,-8 2,-2 8,0 2,2 0,8 -2,2 -8,0 -2,-2" fill="#E36D54"/>
@@ -322,10 +319,7 @@
         <!-- М'яка овальна тінь на снігу -->
         <ellipse cx="150" cy="258" rx="68" ry="12" fill="url(#shadowGrad)" class="gift-shadow"/>
 
-        <!-- Чарівна золота дуга і іскри навколо -->
-        <path d="M98,218 C38,195 45,105 92,72" fill="none" stroke="#F8E5A8" stroke-width="2.5" stroke-linecap="round" opacity="0.65"/>
-        <path d="M204,195 C258,155 262,88 212,56" fill="none" stroke="#F8E5A8" stroke-width="2.5" stroke-linecap="round" opacity="0.65"/>
-
+        <!-- Золоті іскри навколо (без дуг/кола) -->
         <g fill="#F6DC8C">
           <path class="sparkle-a" transform="translate(82,66)" d="M0,-12 Q1.5,-1.5 12,0 Q1.5,1.5 0,12 Q-1.5,1.5 -12,0 Q-1.5,-1.5 0,-12 Z"/>
           <path class="sparkle-b" transform="translate(226,56)" d="M0,-14 Q1.8,-1.8 14,0 Q1.8,1.8 0,14 Q-1.8,1.8 -14,0 Q-1.8,-1.8 0,-14 Z"/>
@@ -337,65 +331,46 @@
 
         <!-- ЛЕВІТУЮЧИЙ ПОДАРУНОК -->
         <g class="float-gift">
-          <!-- Внутрішнє світло (відкривається при підльоті кришки) -->
           <polygon points="62,118 150,82 238,118 150,154" fill="url(#insideGlow)"/>
 
-          <!-- ОСНОВА КОРОБКИ -->
-          <!-- Ліва грань -->
           <polygon points="62,118 150,154 150,236 62,196" fill="url(#boxLeft)" stroke="#1F6E75" stroke-width="2" stroke-linejoin="round"/>
-          <!-- Права грань -->
           <polygon points="150,154 238,118 238,196 150,236" fill="url(#boxRight)" stroke="#1A5C63" stroke-width="2" stroke-linejoin="round"/>
 
-          <!-- Тінь під кришкою на основі -->
           <polygon points="62,118 150,154 150,164 62,128" fill="#185B62" opacity="0.32"/>
           <polygon points="150,154 238,118 238,128 150,164" fill="#144A50" opacity="0.36"/>
 
-          <!-- Зірочки на лівій грані -->
           <use href="#starBurst" transform="translate(88,176) scale(0.92)"/>
           <use href="#starBurst" transform="translate(132,196) scale(0.75)"/>
           <circle cx="76" cy="144" r="2.2" fill="#F8E2A1" opacity="0.8"/>
 
-          <!-- Зірочки на правій грані -->
           <use href="#starBurst" transform="translate(174,196) scale(0.9)"/>
           <use href="#starBurst" transform="translate(218,166) scale(0.8)"/>
 
-          <!-- Вертикальні стрічки на основі -->
           <polygon points="99,133 116,140 116,220 99,212" fill="url(#ribbonMain)" stroke="#B84B36" stroke-width="1.4" stroke-linejoin="round"/>
           <polygon points="184,140 201,133 201,212 184,220" fill="url(#ribbonDark)" stroke="#A63F2C" stroke-width="1.4" stroke-linejoin="round"/>
 
-          <!-- КРИШКА КОРОБКИ (підлітає при кліку) -->
+          <!-- КРИШКА КОРОБКИ -->
           <g id="giftLid">
-            <!-- Лівий бортик кришки -->
             <polygon points="54,104 150,142 150,160 54,122" fill="url(#lidSideL)" stroke="#1F6E75" stroke-width="2" stroke-linejoin="round"/>
-            <!-- Правий бортик кришки -->
             <polygon points="150,142 246,104 246,122 150,160" fill="url(#lidSideR)" stroke="#1A5C63" stroke-width="2" stroke-linejoin="round"/>
-            <!-- Верхня площина кришки -->
             <polygon points="54,104 150,66 246,104 150,142" fill="url(#lidTop)" stroke="#1F6E75" stroke-width="2" stroke-linejoin="round"/>
 
-            <!-- Дрібні зірочки на кришці -->
             <use href="#starBurst" transform="translate(150,118) scale(0.65)"/>
             <use href="#starBurst" transform="translate(92,102) scale(0.45)"/>
             <use href="#starBurst" transform="translate(208,102) scale(0.45)"/>
 
-            <!-- Стрічки на кришці -->
             <polygon points="93,120 112,127 207,89 188,81" fill="url(#ribbonMain)" stroke="#B84B36" stroke-width="1.4" stroke-linejoin="round"/>
             <polygon points="93,89 112,81 207,120 188,127" fill="url(#ribbonMain)" stroke="#B84B36" stroke-width="1.4" stroke-linejoin="round"/>
-            <!-- Бортики стрічки на кришці -->
             <polygon points="93,120 112,127 112,145 93,138" fill="url(#ribbonMain)" stroke="#B84B36" stroke-width="1.4" stroke-linejoin="round"/>
             <polygon points="188,127 207,120 207,138 188,145" fill="url(#ribbonDark)" stroke="#A63F2C" stroke-width="1.4" stroke-linejoin="round"/>
 
-            <!-- Пишний кораловий бант -->
             <g transform="translate(150, 92)">
-              <!-- Хвостики стрічки -->
               <path d="M-4,4 C-18,18 -34,26 -46,32 L-38,16 L-50,14 C-32,8 -16,2 -4,0 Z" fill="url(#ribbonMain)" stroke="#B84B36" stroke-width="1.5" stroke-linejoin="round"/>
               <path d="M4,4 C18,18 34,26 46,32 L38,16 L50,14 C32,8 16,2 4,0 Z" fill="url(#ribbonDark)" stroke="#A63F2C" stroke-width="1.5" stroke-linejoin="round"/>
-              <!-- Ліва петля -->
               <path d="M-4,-2 C-24,-34 -62,-32 -54,-6 C-48,14 -20,10 -4,2 Z" fill="url(#ribbonMain)" stroke="#B84B36" stroke-width="1.6" stroke-linejoin="round"/>
               <path d="M-10,-4 C-26,-20 -46,-18 -42,-4 C-39,6 -20,5 -8,1 Z" fill="#C8533D" opacity="0.45"/>
-              <!-- Права петля -->
               <path d="M4,-2 C24,-34 62,-32 54,-6 C48,14 20,10 4,2 Z" fill="url(#ribbonMain)" stroke="#B84B36" stroke-width="1.6" stroke-linejoin="round"/>
               <path d="M10,-4 C26,-20 46,-18 42,-4 C39,6 20,5 8,1 Z" fill="#C8533D" opacity="0.45"/>
-              <!-- Вузол по центру -->
               <rect x="-11" y="-10" width="22" height="19" rx="7" fill="url(#ribbonMain)" stroke="#B84B36" stroke-width="1.6"/>
               <ellipse cx="-3" cy="-4" rx="4" ry="2.2" fill="#FFD3C4" opacity="0.6"/>
             </g>
@@ -502,8 +477,8 @@
 
     function initSnow() {
       flakes = Array.from({ length: 48 }, () => {
-        const isStar = Math.random() < 0.28; // ~28% справжні сніжинки
-        const isGold = Math.random() < 0.35; // ~35% теплі золотисті
+        const isStar = Math.random() < 0.28;
+        const isGold = Math.random() < 0.35;
         return {
           x: Math.random() * snowCanvas.width,
           y: Math.random() * snowCanvas.height,
@@ -530,7 +505,6 @@
         ctx.moveTo(0, -r);
         ctx.lineTo(0, r);
         ctx.stroke();
-        // Маленькі гілочки
         const b = r * 0.55;
         ctx.beginPath();
         ctx.moveTo(-r * 0.28, -b - r * 0.2);
@@ -642,21 +616,15 @@
     let opened = false;
 
     if (!hasCode) {
-      hintText.innerHTML = "Відскануй QR-код на своєму білетику 🎟️";
-      resultText.textContent = "Щоб відкрити скриньку й випробувати удачу, відскануй QR-код на ігровому білетику!";
+      hintText.classList.add("hidden");
+      chestStage.classList.add("locked");
+      resultText.textContent = "Відскануй QR-код на своєму білетику";
       resultCard.classList.add("show");
     }
 
     chestStage.addEventListener("click", () => {
-      if (opened) return;
+      if (!hasCode || opened) return;
       opened = true;
-
-      if (!hasCode) {
-        chestStage.classList.remove("idle");
-        chestStage.classList.add("opened", "empty");
-        launchConfetti(false);
-        return;
-      }
 
       const outcome = resolveTicket(rawId);
       chestStage.classList.remove("idle");
